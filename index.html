@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrueMate QOE</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08111f;--bg2:#0f1e35;--tx:#dde4ef;--mt:#7a90a8;--cd:rgba(255,255,255,.05);--b1:rgba(201,168,76,.22);--b2:rgba(255,255,255,.09);--gd:#c9a84c;--gd2:#e8c96a;--gr:#27ae71;--tl:#0d9488;--cm:#f0ead8;--fs:16px}
+.light{--bg:#f5f2eb;--bg2:#fff;--tx:#1a1a2e;--mt:#5a6a7a;--cd:rgba(0,0,0,.04);--b1:rgba(139,100,20,.25);--b2:rgba(0,0,0,.09);--gd:#9a7530;--gd2:#c9a84c;--gr:#1a6a40;--tl:#0a7060;--cm:#2a1a05}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;font-size:var(--fs)}
+.toolbar{position:sticky;top:0;z-index:200;background:var(--bg2);border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;padding:10px 20px;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px}
+.lm{width:34px;height:34px;background:linear-gradient(135deg,var(--gd),var(--gd2));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#08111f;font-weight:700}
+.lt{font-size:17px;color:var(--cm);font-weight:500}
+.ls{font-size:9px;color:var(--mt);letter-spacing:2px;text-transform:uppercase;display:block}
+.ctrls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#cb{display:none;font-size:11px;color:var(--gd);background:rgba(201,168,76,.1);border:1px solid var(--b1);padding:4px 11px;border-radius:18px}
+.cg{display:flex;align-items:center;gap:6px}
+.cl{font-size:11px;color:var(--mt)}
+.tb{display:flex;gap:3px;background:var(--cd);border:1px solid var(--b2);border-radius:20px;padding:3px}
+.to{padding:4px 10px;border-radius:16px;font-size:11px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--mt)}
+.to.act{background:var(--gd);color:#08111f}
+.fc{display:flex;align-items:center;gap:5px}
+.fb{width:26px;height:26px;border-radius:50%;border:1px solid var(--b2);background:var(--cd);color:var(--tx);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700}
+.fb:hover{border-color:var(--gd);color:var(--gd)}
+.fv{font-size:11px;color:var(--gd);font-weight:600;min-width:28px;text-align:center}
+.bhr{font-size:11px;color:var(--mt);background:none;border:1px solid var(--b2);padding:5px 11px;border-radius:18px;cursor:pointer}
+/* screens */
+.scr{display:none}
+.scr.on{display:block}
+#s0{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 57px);padding:28px 20px}
+.iw{max-width:460px;width:100%;text-align:center}
+.ibg{display:inline-block;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gd);border:1px solid var(--b1);padding:5px 13px;border-radius:18px;margin-bottom:20px}
+.itl{font-family:'DM Serif Display',serif;font-size:42px;line-height:1.1;color:var(--cm);margin-bottom:9px}
+.itl em{color:var(--gd);font-style:italic}
+.isb{color:var(--mt);font-size:.9em;line-height:1.6;margin-bottom:22px}
+.ni{width:100%;background:var(--cd);border:1px solid var(--b2);color:var(--tx);font-size:1em;padding:13px 16px;border-radius:10px;outline:none;margin-bottom:9px}
+.ni:focus{border-color:var(--gd)}
+.ni::placeholder{color:var(--mt)}
+.bs{width:100%;background:linear-gradient(135deg,var(--gd),var(--gd2));color:#08111f;font-size:1em;font-weight:700;padding:13px;border:none;border-radius:10px;cursor:pointer}
+/* guion */
+#s1{padding:24px 20px 60px;max-width:600px;margin:0 auto}
+.stbg{display:inline-block;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--tl);border:1px solid rgba(13,148,136,.3);padding:4px 12px;border-radius:18px;margin-bottom:14px}
+.stl{font-family:'DM Serif Display',serif;font-size:28px;color:var(--cm);margin-bottom:4px}
+.ssb{font-size:.85em;color:var(--mt);margin-bottom:16px}
+.pb{background:rgba(13,148,136,.08);border:1px solid rgba(13,148,136,.25);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:.85em;color:#3ccfb0;line-height:1.6}
+.pb strong{color:#4fd1c7}
+.light .pb{background:#1a3a6c;border-color:#0d2550;color:#e8eef8}
+.light .pb strong{color:#ffffff}
+.sblk{background:var(--bg2);border:1px solid var(--b1);border-radius:11px;margin-bottom:10px;overflow:hidden}
+.sbh{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--b2);font-size:.75em;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gd);cursor:pointer;user-select:none}
+.sarr{transition:transform .25s;display:inline-block}
+.sbd{padding:14px 16px;overflow:hidden;transition:max-height .3s,padding .3s}
+.sbd.col{max-height:0!important;padding-top:0;padding-bottom:0}
+.ssy{font-size:.88em;color:var(--cm);font-style:italic;line-height:1.75;padding:10px 13px;background:var(--cd);border-left:3px solid var(--gd);border-radius:0 6px 6px 0;margin-bottom:8px}
+.snt{font-size:.82em;color:var(--mt);line-height:1.55;padding:8px 11px;background:var(--cd);border-radius:6px;border:1px solid var(--b2)}
+.snt strong{color:var(--gd2)}
+.sbr{display:flex;flex-direction:column;gap:5px}
+.bro{display:flex;align-items:flex-start;gap:9px;font-size:.82em;padding:8px 11px;border-radius:6px;background:var(--cd);border:1px solid var(--b2)}
+.brc{color:var(--gd);font-weight:700;white-space:nowrap}
+.bra{color:var(--tx);line-height:1.5}
+.scl{display:flex;gap:4px;margin:8px 0 6px}
+.sn{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:5px;font-size:.75em;font-weight:700;border:1px solid}
+.sl{background:rgba(192,57,43,.12);color:#ff8a80;border-color:rgba(192,57,43,.3)}
+.sm{background:rgba(201,168,76,.12);color:var(--gd);border-color:var(--b1)}
+.sh{background:rgba(39,174,113,.12);color:#5ddfa0;border-color:rgba(39,174,113,.3)}
+.smn{display:flex;gap:12px;flex-wrap:wrap}
+.smi{font-size:.78em;line-height:1.4}
+.smi span{display:block;font-weight:700;margin-bottom:1px}
+.btq{width:100%;background:linear-gradient(135deg,var(--gd),var(--gd2));color:#08111f;font-size:1em;font-weight:700;padding:13px;border:none;border-radius:10px;cursor:pointer;margin-top:10px}
+.bbk{width:100%;background:transparent;color:var(--mt);font-size:.85em;padding:9px;border:1px solid var(--b2);border-radius:9px;cursor:pointer;margin-top:6px}
+/* questions */
+#s2{max-width:760px;margin:0 auto;padding:20px 20px 90px}
+.pgb{margin-bottom:22px}
+.pgt{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.pgl{font-size:.72em;text-transform:uppercase;letter-spacing:2px;color:var(--mt)}
+.pgn{font-size:.8em;color:var(--gd);font-weight:600}
+.pgtr{height:3px;background:var(--cd);border-radius:2px;overflow:hidden}
+.pgf{height:100%;background:linear-gradient(90deg,var(--gd),var(--gd2));border-radius:2px;transition:width .4s}
+.gmini{background:rgba(201,168,76,.07);border:1px solid var(--b1);border-radius:10px;margin-bottom:18px;overflow:hidden}
+.gmh{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;cursor:pointer;user-select:none}
+.gml{font-size:.72em;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gd)}
+.gmhint{font-size:.72em;color:var(--mt)}
+.gmb{padding:0 14px;overflow:hidden;transition:max-height .3s,padding .3s;max-height:0;padding-bottom:0}
+.gmb.open{max-height:300px;padding-bottom:12px}
+.gmsy{font-size:.82em;color:var(--cm);font-style:italic;line-height:1.7;padding:8px 11px;background:var(--cd);border-left:3px solid var(--gd);border-radius:0 5px 5px 0;margin:8px 0}
+.gmr{font-size:.78em;color:var(--mt);padding:3px 0;border-bottom:1px solid var(--b2)}
+.gmr:last-child{border-bottom:none}
+.gmr strong{color:var(--gd2)}
+.sch{display:flex;align-items:center;gap:11px;margin:28px 0 12px;padding-bottom:11px;border-bottom:1px solid var(--b1)}
+.sci{width:36px;height:36px;background:rgba(201,168,76,.1);border:1px solid var(--b1);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.sct{font-family:'DM Serif Display',serif;font-size:19px;color:var(--gd)}
+.scd{font-size:.75em;color:var(--mt);margin-top:1px}
+.qc{background:var(--cd);border:1px solid var(--b2);border-radius:12px;padding:16px 20px;margin-bottom:9px}
+.qbd{display:inline-block;font-size:.68em;font-weight:700;letter-spacing:1px;padding:2px 8px;border-radius:9px;margin-bottom:8px;text-transform:uppercase}
+.qr{background:rgba(192,57,43,.15);color:#ff8a80;border:1px solid rgba(192,57,43,.3)}
+.qg{background:rgba(201,168,76,.12);color:var(--gd);border:1px solid var(--b1)}
+.qt{font-size:1em;color:var(--tx);margin-bottom:11px;line-height:1.5;font-weight:500}
+.qh{font-size:.8em;color:var(--mt);font-style:italic;margin-bottom:10px}
+.pills{display:flex;gap:7px;flex-wrap:wrap}
+.pill{padding:9px 16px;border-radius:22px;font-size:.88em;font-weight:500;border:1px solid var(--b2);background:transparent;color:var(--mt);cursor:pointer;transition:all .15s}
+.pill:hover{border-color:var(--gd);color:var(--gd)}
+.pill.py{background:rgba(39,174,113,.15);border-color:var(--gr);color:#5ddfa0}
+.pill.pn{background:rgba(192,57,43,.13);border-color:#e74c3c;color:#ff8a80}
+.pill.pm{background:rgba(201,168,76,.13);border-color:var(--gd);color:var(--gd2)}
+.pill.ms.sel{background:rgba(201,168,76,.18);border-color:var(--gd2);color:var(--gd2)}
+.ms-note{font-size:.75em;color:var(--mt);margin-bottom:8px;font-style:italic}
+.qi{width:100%;background:var(--cd);border:1px solid var(--b2);color:var(--tx);font-size:.88em;padding:9px 12px;border-radius:8px;outline:none;margin-top:7px}
+.qi:focus{border-color:var(--gd)}
+.qi::placeholder{color:var(--mt)}
+.hidden{display:none!important}
+.ib{margin-top:11px;background:linear-gradient(135deg,rgba(201,168,76,.08),rgba(201,168,76,.03));border:1px solid rgba(201,168,76,.28);border-radius:10px;padding:12px 14px}
+.il{font-size:.7em;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gd);margin-bottom:7px}
+.is{font-size:.9em;color:var(--cm);font-style:italic;line-height:1.8;padding:10px 12px;background:var(--cd);border-left:3px solid var(--gd);border-radius:0 6px 6px 0;margin-bottom:8px}
+.inn{font-size:.8em;color:var(--mt);line-height:1.5;padding:8px 11px;background:var(--cd);border-radius:6px;border:1px solid var(--b2);margin-bottom:8px}
+.inn strong{color:var(--gd2)}
+.irl{font-size:.72em;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mt);margin-bottom:6px}
+.rps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.rp{padding:6px 12px;border-radius:18px;font-size:.82em;font-weight:600;border:1px solid;background:transparent;cursor:pointer;transition:all .15s}
+.rpy{color:#5ddfa0;border-color:rgba(39,174,113,.4)}
+.rpy:hover,.rpy.sel{background:rgba(39,174,113,.18);border-color:var(--gr)}
+.rpn{color:#ff8a80;border-color:rgba(192,57,43,.4)}
+.rpn:hover,.rpn.sel{background:rgba(192,57,43,.15);border-color:#e74c3c}
+.rta{width:100%;background:var(--cd);border:1px solid var(--b2);color:var(--tx);font-size:.88em;padding:8px 11px;border-radius:8px;outline:none;resize:vertical;min-height:52px}
+.rta:focus{border-color:var(--gd)}
+.rta::placeholder{color:var(--mt)}
+.ctab{position:sticky;bottom:0;z-index:50;background:var(--bg2);border-top:1px solid var(--b1);padding:11px 20px;display:flex;justify-content:center}
+.bgo{background:linear-gradient(135deg,var(--gd),var(--gd2));color:#08111f;font-size:1em;font-weight:700;padding:12px 48px;border:none;border-radius:9px;cursor:pointer}
+/* cierre rojo */
+.cbox{background:rgba(255,80,80,.1);border:2px solid #ff5050;border-radius:11px;padding:15px 17px;margin-bottom:14px}
+.clbl{font-size:.7em;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#ff5050;margin-bottom:7px}
+.ctit{font-size:1em;color:#ffaaaa;font-weight:500;margin-bottom:9px}
+.csay{font-size:.88em;color:var(--cm);font-style:italic;line-height:1.75;padding:9px 12px;background:var(--cd);border-left:3px solid #ff5050;border-radius:0 6px 6px 0;margin-bottom:8px}
+.cbr{display:flex;flex-direction:column;gap:5px}
+.cb2{display:flex;align-items:flex-start;gap:9px;font-size:.82em;padding:8px 11px;border-radius:6px;background:var(--cd);border:1px solid rgba(255,80,80,.25)}
+.cc{color:#ff5050;font-weight:700;white-space:nowrap;font-size:.78em}
+.ca{color:var(--tx);line-height:1.5}
+/* results */
+#s3{max-width:800px;margin:0 auto;padding:22px 20px 50px}
+.rh{text-align:center;margin-bottom:20px}
+.rt{font-family:'DM Serif Display',serif;font-size:34px;color:var(--cm);margin-bottom:3px}
+.rt span{color:var(--gd)}
+.rsb{color:var(--mt);font-size:.8em}
+.scb{background:var(--cd);border:1px solid var(--b1);border-radius:13px;padding:18px 22px;margin-bottom:18px;display:flex;align-items:center;gap:18px}
+.srg{width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;flex-shrink:0;border:3px solid}
+.sn2{font-family:'DM Serif Display',serif;font-size:28px;line-height:1}
+.sl2{font-size:.6em;letter-spacing:1.5px;text-transform:uppercase;margin-top:1px}
+.sg{border-color:var(--gr);color:var(--gr)}
+.sa{border-color:var(--gd);color:var(--gd)}
+.srd{border-color:#e74c3c;color:#e74c3c}
+.sinf{flex:1}
+.sti2{font-size:.95em;font-weight:600;color:var(--cm);margin-bottom:2px}
+.sde{font-size:.8em;color:var(--mt);line-height:1.5;margin-bottom:7px}
+.sbw{height:5px;background:var(--cd);border-radius:3px;overflow:hidden}
+.sbf{height:100%;border-radius:3px;transition:width .6s}
+.rdm{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+@media(max-width:560px){.rdm,.pgd{grid-template-columns:1fr}}
+.rds{border-radius:10px;padding:12px;text-align:center;border:1px solid}
+.rd1{background:rgba(201,168,76,.07);border-color:var(--b1)}.rd2{background:rgba(39,174,113,.07);border-color:rgba(39,174,113,.25)}.rd3{background:rgba(100,149,237,.07);border-color:rgba(100,149,237,.25)}
+.rdn{font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:2px}
+.rd1 .rdn{color:var(--gd)}.rd2 .rdn{color:var(--gr)}.rd3 .rdn{color:#74b9ff}
+.rdl{font-size:.78em;font-weight:600;color:var(--tx);margin-bottom:2px}
+.rdd{font-size:.72em;color:var(--mt);line-height:1.4}
+.prb{background:linear-gradient(135deg,rgba(201,168,76,.1),rgba(26,122,74,.08));border:1px solid var(--b1);border-radius:12px;padding:14px 20px;margin-bottom:16px}
+.prl{font-size:.7em;text-transform:uppercase;letter-spacing:2px;color:var(--gd);margin-bottom:3px}
+.prbd{font-size:.9em;color:var(--tx);line-height:1.5}
+.pgd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.pc{background:var(--cd);border:1px solid var(--b2);border-radius:12px;padding:16px;position:relative}
+.pc.p1{border-color:rgba(201,168,76,.35)}.pc.p2{border-color:rgba(39,174,113,.25)}
+.prk{position:absolute;top:11px;right:11px;width:23px;height:23px;border-radius:50%;font-size:.7em;font-weight:700;display:flex;align-items:center;justify-content:center}
+.pkg{background:rgba(201,168,76,.15);color:var(--gd);border:1px solid var(--gd)}
+.pk2{background:rgba(39,174,113,.15);color:var(--gr);border:1px solid var(--gr)}
+.pk3{background:rgba(100,160,230,.15);color:#74b9ff;border:1px solid #74b9ff}
+.pic{font-size:1.3em;margin-bottom:7px}
+.pnm{font-family:'DM Serif Display',serif;font-size:15px;color:var(--cm);margin-bottom:2px;padding-right:26px}
+.psu{font-size:.72em;color:var(--mt);margin-bottom:5px}
+.pwy{font-size:.78em;color:var(--mt);line-height:1.5;margin-bottom:7px}
+.phk{font-size:.78em;color:var(--gd2);font-style:italic;border-top:1px solid var(--b2);padding-top:7px;line-height:1.4}
+.ntb{background:var(--cd);border:1px solid var(--b1);border-radius:12px;padding:16px;margin-bottom:14px;display:none}
+.ntt{font-family:'DM Serif Display',serif;font-size:17px;color:var(--gd);margin-bottom:10px}
+.nrw{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--b2);font-size:.8em;line-height:1.5}
+.nrw:last-child{border-bottom:none}
+.nq{color:var(--mt);min-width:100px;flex-shrink:0}.na{color:var(--tx)}.nc{color:var(--gd2);font-size:.85em;margin-top:1px}
+.akb{background:var(--cd);border:1px solid var(--b1);border-radius:12px;padding:16px;margin-bottom:14px}
+.akt{font-family:'DM Serif Display',serif;font-size:17px;color:var(--gd);margin-bottom:10px}
+.akl{list-style:none}
+.akl li{font-size:.88em;color:var(--tx);padding:7px 0 7px 16px;border-bottom:1px solid var(--b2);position:relative;line-height:1.5}
+.akl li::before{content:'›';position:absolute;left:0;color:var(--gd);font-size:.95em;line-height:1.3}
+.akl li:last-child{border-bottom:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+.ba{font-size:.82em;font-weight:500;padding:10px 20px;border-radius:8px;cursor:pointer;border:1px solid}
+.bag{background:linear-gradient(135deg,var(--gd),var(--gd2));color:#08111f;border-color:transparent;font-weight:700}
+.bat{background:rgba(13,148,136,.15);color:#4fd1c7;border-color:rgba(13,148,136,.4);font-weight:600}
+.bas{background:transparent;color:var(--mt);border-color:var(--b2)}
+#cok{display:none;text-align:center;margin-top:7px;font-size:.82em;color:var(--gr)}
+@media print{
+  .toolbar,.ctab,.acts,#s0,#s1,#s2{display:none!important}
+  #s3{display:block!important;max-width:100%;padding:0}
+  body{background:#fff;color:#111}
+  .pc,.akb,.scb,.prb,.rds,.ntb{border:1px solid #ccc!important;background:#fff!important}
+  .rt,.pnm,.akt,.sti2,.ntt{color:#111!important}
+  .psu,.pwy,.rdd,.akl li,.sde,.prbd,.na,.nq{color:#444!important}
+  .phk{color:#333!important}
+  .pgd{grid-template-columns:1fr 1fr!important}
+  .rdm{grid-template-columns:1fr 1fr 1fr!important}
+  #s3::before{content:'TrueMate Financial · Resumen QOE';display:block;font-size:11px;color:#888;text-align:center;padding-bottom:10px;border-bottom:2px solid #c9a84c;margin-bottom:18px}
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="logo"><div class="lm">T</div><div class="lt">TrueMate <span class="ls">Financial Planning</span></div></div>
+  <div class="ctrls">
+    <div id="cb"></div>
+    <div class="cg"><span class="cl">Tema:</span><div class="tb"><button class="to act" id="bd" onclick="setT('dark')">Oscuro</button><button class="to" id="bl" onclick="setT('light')">Claro</button></div></div>
+    <div class="cg"><span class="cl">Letra:</span><div class="fc"><button class="fb" onclick="chF(-1)">−</button><span class="fv" id="fv">16</span><button class="fb" onclick="chF(1)">+</button></div></div>
+    <button class="bhr" onclick="rst()">↩ Nuevo</button>
+  </div>
+</div>
+
+<div id="s0" class="scr on">
+  <div class="iw">
+    <div class="ibg">QOE — Evaluación de Necesidades</div>
+    <h1 class="itl">Identifica qué<br><em>necesita</em> tu cliente</h1>
+    <p class="isb">Responde durante la reunión.<br>En segundos sabrás qué productos ofrecerle.</p>
+    <input class="ni" id="cn" type="text" placeholder="Nombre del cliente (ej: Carlos Rodríguez)" autocomplete="off">
+    <button class="bs" onclick="ini()">Ver Guion de Apertura →</button>
+  </div>
+</div>
+
+<div id="s1" class="scr">
+  <div class="stbg">Guion de Apertura</div>
+  <h2 class="stl">Antes de comenzar</h2>
+  <p class="ssb">Guía de referencia — léela antes de las preguntas.</p>
+  <div class="pb"><strong>Propósito:</strong> Entender la situación real del cliente antes de recomendar nada. Agente <strong>escucha 70%, habla 30%.</strong></div>
+  <div class="sblk">
+    <div class="sbh" onclick="tog(this)"><span>💬 Di esto textualmente</span><span class="sarr">▲</span></div>
+    <div class="sbd">
+      <div class="ssy">"<strong id="scn" style="color:var(--gd2);font-style:normal"></strong>, antes de hablar de cualquier producto, me gustaría hacerte unas preguntas rápidas — unos 10 minutos. Quiero entender tu situación específica para ver exactamente qué tiene sentido para ti."</div>
+      <div class="snt">⏱ <strong>Pausa.</strong> "¿para qué?" → <em>"Para no perder tu tiempo hablando de algo que no aplica."</em></div>
+    </div>
+  </div>
+  <div class="sblk">
+    <div class="sbh" onclick="tog(this)"><span>🎯 Autocalificación 1–10</span><span class="sarr">▲</span></div>
+    <div class="sbd">
+      <div class="ssy">"Del 1 al 10, ¿cómo te calificarías en el manejo de tu dinero? 1 = no llevo control, 10 = todo organizado."</div>
+      <div class="snt">
+        <div class="scl"><div class="sn sl">1</div><div class="sn sl">2</div><div class="sn sl">3</div><div class="sn sm">4</div><div class="sn sm">5</div><div class="sn sm">6</div><div class="sn sh">7</div><div class="sn sh">8</div><div class="sn sh">9</div><div class="sn sh">10</div></div>
+        <div class="smn"><div class="smi"><span style="color:#ff8a80">1–3</span>Protección básica primero.</div><div class="smi"><span style="color:var(--gd)">4–6</span>Revisar brechas.</div><div class="smi"><span style="color:#5ddfa0">7–10</span>IUL / Anualidad / Optimizar.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="sblk">
+    <div class="sbh" onclick="tog(this)"><span>📋 Reglas del agente</span><span class="sarr">▲</span></div>
+    <div class="sbd">
+      <div class="sbr">
+        <div class="bro"><span class="brc">🚫 No mencionar</span><span class="bra">productos ni precios. Solo escuchar.</span></div>
+        <div class="bro"><span class="brc">⏱ Máx. 12 min</span><span class="bra">El objetivo es agendar la reunión.</span></div>
+        <div class="bro"><span class="brc">📝 Anotar</span><span class="bra">hijos, hipoteca, retiro, salud y meta final.</span></div>
+      </div>
+    </div>
+  </div>
+  <button class="btq" onclick="goQ()">Comenzar Preguntas →</button>
+  <button class="bbk" onclick="goS('s0')">← Volver</button>
+</div>
+
+<div id="s2" class="scr">
+<div style="max-width:760px;margin:0 auto">
+  <div class="pgb">
+    <div class="pgt"><span class="pgl">Evaluación en curso</span><span class="pgn" id="pgn">0 / 17</span></div>
+    <div class="pgtr"><div class="pgf" id="pgf" style="width:0%"></div></div>
+  </div>
+  <div class="gmini">
+    <div class="gmh" onclick="togGM()"><span class="gml">📞 Guion de apertura</span><span class="gmhint" id="gmhint">Toca para ver →</span></div>
+    <div class="gmb" id="gmb">
+      <div class="gmsy" id="gmsy"></div>
+      <div class="gmr"><strong>1–3:</strong> Estabilización &nbsp;|&nbsp; <strong>4–6:</strong> Brechas &nbsp;|&nbsp; <strong>7–10:</strong> IUL/Anualidad</div>
+      <div class="gmr" style="margin-top:3px">🚫 No mencionar productos &nbsp;|&nbsp; ⏱ Máx. 12 min &nbsp;|&nbsp; 📝 Anotar: hijos, hipoteca, retiro, meta</div>
+    </div>
+  </div>
+
+  <!-- FAMILIA -->
+  <div class="sch"><div class="sci">👨‍👩‍👧</div><div><div class="sct">Situación Familiar</div></div></div>
+
+  <div class="qc">
+    <div class="qbd qr">Urgente si Sí → educación + vida + trust</div>
+    <div class="qt">¿Tiene hijos menores de 18 años?</div>
+    <div class="pills">
+      <button class="pill" onclick="pk('hijos','si',this,'y',3);sh('hx');sh('hi')">Sí</button>
+      <button class="pill" onclick="pk('hijos','no',this,'n',0);hd('hx');hd('hi')">No</button>
+    </div>
+    <div id="hx" class="hidden"><input class="qi" placeholder="Edades (ej: 5, 9, 14)" oninput="N.he=this.value"></div>
+    <div id="hi" class="hidden ib">
+      <div class="il">Pregunta de impacto — di esto</div>
+      <div class="is">"¿Tiene algún ahorro estudiantil o póliza educativa para el pago de la universidad? ¿Sabe cuánto vale hoy un año de universidad en EEUU? Puede costar entre $25,000 y $80,000 al año."</div>
+      <div class="inn">🎯 <strong>Objetivo:</strong> Crear consciencia del costo real. Si dice "no lo tenía" → póliza educativa o IUL. Si dice "no sabía ese costo" → la necesidad ya está creada.</div>
+      <div class="irl">¿Cómo reaccionó?</div>
+      <div class="rps">
+        <button class="rp rpy" onclick="sr('hr','tiene_ahorro',this)">Tiene ahorro educativo</button>
+        <button class="rp rpn" onclick="sr('hr','no_sabia_costo',this)">No sabía ese costo</button>
+        <button class="rp rpn" onclick="sr('hr','no_tiene',this)">No tiene nada</button>
+      </div>
+      <textarea class="rta" placeholder="Notas... (ej: edades, tienen 529, cuánto ahorrado)" oninput="N.hn=this.value"></textarea>
+    </div>
+  </div>
+
+  <div class="qc">
+    <div class="qt">¿Está casado(a) o tiene pareja estable?</div>
+    <div class="pills">
+      <button class="pill" onclick="pk('casado','si',this,'y',1);sh('cas-i')">Sí, casado/a</button>
+      <button class="pill" onclick="pk('casado','pareja',this,'m',1);sh('cas-i')">Pareja</button>
+      <button class="pill" onclick="pk('casado','no',this,'n',0);hd('cas-i')">No</button>
+    </div>
+    <div id="cas-i" class="hidden ib">
+      <div class="il">Pregunta de impacto — di esto</div>
+      <div class="is">"Además de las cuentas mancomunadas, ¿tiene cuentas de ahorro individuales? ¿Sabe que al fallecer una persona, las cuentas que están solo a su nombre quedan bloqueadas hasta que un juez autorice el acceso? Su pareja no puede tocar ese dinero inmediatamente."</div>
+      <div class="inn">🎯 La mayoría no sabe esto. El bloqueo de cuentas es una emergencia real para la familia. Activa la conversación de beneficiarios POD y Living Trust.</div>
+      <div class="irl">¿Cómo reaccionó?</div>
+      <div class="rps">
+        <button class="rp rpn" onclick="sr('casr','no_sabia',this)">No lo sabía</button>
+        <button class="rp rpy" onclick="sr('casr','tiene_pod',this)">Tiene beneficiarios POD</button>
+        <button class="rp rpn" onclick="sr('casr','preocupado',this)">Se preocupó</button>
+      </div>
+      <textarea class="rta" placeholder="¿Tiene cuentas individuales? ¿Beneficiarios asignados?" oninput="N.casn=this.value"></textarea>
+    </div>
+  </div>
+
+  <div class="qc">
+    <div class="qt">¿Sus padres o familiares dependen económicamente de usted?</div>
+    <div class="pills">
+      <button class="pill" onclick="pk('dep','si',this,'y',2);sh('di')">Sí</button>
+      <button class="pill" onclick="pk('dep','no',this,'n',0);hd('di')">No</button>
+    </div>
+    <div id="di" class="hidden ib">
+      <div class="il">Pregunta de impacto — di esto</div>
+      <div class="is">"Si en un mes no pudiera enviarles dinero, ¿cómo les afectaría? ¿Tienen otro ingreso o dependen completamente de usted?"</div>
+      <div class="inn">🎯 Que el cliente calcule en voz alta cuánto necesitarían. Ese número es la cobertura mínima.</div>
+      <div class="irl">¿Cómo reaccionó?</div>
+      <div class="rps">
+        <button class="rp rpn" onclick="sr('dr','preocupado',this)">Se preocupó</button>
+        <button class="rp rpy" onclick="sr('dr','plan',this)">Ya tiene plan</button>
+      </div>
+      <textarea class="rta" placeholder="¿Cuánto necesitarían? ¿Tienen ingresos propios?" oninput="N.dn=this.value"></textarea>
+    </div>
+  </div>
+
+  <!-- BIENES -->
+  <div class="sch"><div class="sci">🏠</div><div><div class="sct">Bienes y Deudas</div></div></div>
+  <div class="qc">
+    <div class="qt">¿Tiene casa o propiedad propia?</div>
+    <div class="pills">
+      <button class="pill" onclick="pk('casa','propia',this,'y',1)">Sí, propia</button>
+      <button class="pill" onclick="pk('casa','hipoteca',this,'m',2)">Con hipoteca</button>
+      <button class="pill" onclick="pk('casa','renta',this,'n',0)">Renta/alquiler</button>
+    </div>
+  </div>
+  <div class="qc">
+    <div class="qbd qr">Urgente → protección hipotecaria</div>
+    <div class="qt">¿Tiene hipoteca activa?</div>
+    <div class="pills">
+      <button class="pill" onclick="pk('hipoteca','si',this,'y',3);sh('hpi')">Sí</button>
+      <button class="pill" onclick="pk('hipoteca','no',this,'n',0);hd('hpi')">No</button>
+    </div>
+    <div id="hpi" class="hidden ib">
+      <div class="il">Pregunta de impacto — di esto</div>
+      <div class="is">"¿Tiene algún seguro de protección hipotecaria? Si algo le llegara a pasar, ¿ya sabe cómo seguiría pagándose ese crédito? ¿Su familia podría mantener esos pagos sola?"</div>
+      <div class="inn">🎯 La mayoría no tiene respuesta. Ese silencio es la necesidad. No lo llene.</div>
+      <div class="irl">¿Cómo reaccionó?</div>
+      <div class="rps">
+        <button class="rp rpn" onclick="sr('hpr','no_pensado',this)">No lo había pensado</button>
+        <button class="rp rpy" onclick="sr('hpr','seguro',this)">Tiene seguro</button>
+      </div>
+      <textarea class="rta" placeholder="¿Cuánto debe? ¿Cuántos años le quedan?" oninput="N.hpn=this.value"></textarea>
+    </div>
+  </div>
+  <div class="qc">
+    <div class="qbd qg">Puede afectar cashflow</div>
+    <div class="qt">¿Tiene otras deudas importantes? (auto, préstamos, tarjetas)</div>
+    <div class="pills">
+      <button class="pill" onclick="pk('deudas','si',this,'n',2)">Sí</button>
+      <button class="pill" onclick="pk('deudas','no',this,'y',0)">No</button>
+    </div>
+  </div>
+
+  <!-- SALUD -->
+  <div class="sch"><div class="sci">💊</div><div><div class="sct">Salud y Seguros</div></div></div>
+  <div class="qc">
+    <div class="qbd qr">Sin salud = prioridad #1 absoluta</div>
+    <div class="qt">¿Tiene seguro de salud?</div>
+    <div class="pills">
+      <button class="pill" onclick="pk('salud','employer',this,'m',1);sh('sld');hd('sln')">Sí, por el trabajo</button>
+      <button class="pill" onclick="pk('salud','privado',this,'y',0);sh('sld');hd('sln')">Sí, privado</button>
+      <button class="pill" onclick="pk('salud','medicaid',this,'m',1);sh('sld');hd('sln')">Medicaid</button>
+      <button class="pill" onclick="pk('salud','no',this,'n',4);sh('sln');hd('sld')">No tiene</button>
+    </div>
+    <div id="sld" class="hidden ib">
+      <div class="il">Pregunta de impacto — di esto</div>
+      <div class="is">"¿Sabe cuál es su deducible anual y su máximo de bolsillo? Muchas personas tienen seguro pero no saben cuánto pagarían en una emergencia seria."</div>
+      <div class="inn">🎯 Si no sabe los números → abre la puerta al complementario.</div>
+      <div class="irl">¿Sabe sus números?</div>
+      <div class="rps">
+        <button class="rp rpy" onclick="sr('slr','sabe',this)">Sí los sabe</button>
+        <button class="rp rpn" onclick="sr('slr','no_sabe',this)">No los sabe</button>
+      </div>
+      <textarea class="rta" placeholder="Deducible: $___  /  Máx. bolsillo: $___  /  Compañía: ___" oninput="N.sln=this.value"></textarea>
+    </div>
+    <div id="sln" class="hidden ib">
+      <div class="il">Pregunta de impacto — di esto</div>
+      <div class="is">"¿Sabe que una visita a urgencias sin seguro puede costar entre $3,000 y $15,000? ¿Cómo maneja hoy las visitas médicas?"</div>
+      <div class="inn">🎯 <strong>Prioridad #1.</strong> Sin salud no hay plan.</div>
+      <div class="irl">¿Cómo reaccionó?</div>
+      <div class="rps">
+        <button class="rp rpn" onclick="sr('slr','quiere',this)">Quiere opciones</button>
+        <button class="rp rpy" onclick="sr('slr','indif',this)">No le preocupa</button>
+      </div>
+      <textarea class="rta" placeholder="¿Por qué no tiene? ¿Costo, confusión, otro?" oninput="N.sln=this.value"></textarea>
+    </div>
+  </div>
+  <div class="qc">
+    <div class="qbd qr">Sin vida + familia = urgente</div>
+    <div class="qt">¿Tiene seguro de vida actualmente?</div>
+    <div class="pills">
+      <button class="pill" onclick="pk('vida','si',this,'y',0);sh('vds');hd('vde');hd('vdn')">Sí</button>
+      <button class="pill" onclick="pk('vida','employer',this,'m',2);sh('vde');hd('vds');hd('vdn')">Solo por el trabajo</button>
+      <button class="pill" onclick="pk('vida','no',this,'n',3);sh('vdn');hd('vds');hd('vde')">No</button>
+    </div>
+    <div id="vds" class="hidden ib">
+      <div class="il">Pregunta de impacto — di esto</div>
+      <div class="is">"¿Sabe cuáles son los beneficios en vida de esa póliza? ¿Cubre si le diagnostican cáncer o queda incapacitado? ¿Sabe cómo hacer un reclamo?"</div>
+      <div class="inn">🎯 El 80% tiene seguro pero no sabe qué cubre. Esa es la oportunidad.</div>
+      <div class="irl">¿Conoce sus coberturas?</div>
+      <div class="rps">
+        <button class="rp rpy" onclick="sr('vdr','conoce',this)">Sí las conoce</button>
+        <button class="rp rpn" onclick="sr('vdr','no_conoce',this)">No las conoce</button>
+      </div>
+      <textarea class="rta" placeholder="Compañía, cobertura, tipo..." oninput="N.vdn=this.value"></textarea>
+    </div>
+    <div id="vde" class="hidden ib">
+      <div class="il">Pregunta de impacto — di esto</div>
+      <div class="is">"¿Sabe que ese seguro desaparece el día que cambie de trabajo o lo despidan? Si algo le pasa sin empleo, su familia queda sin protección."</div>
+      <div class="inn">🎯 Genera urgencia. Necesita un seguro propio, independiente del empleador.</div>
+      <div class="irl">¿Cómo reaccionó?</div>
+      <div class="rps">
+        <button class="rp rpn" onclick="sr('vdr','no_sabia',this)">No lo sabía</button>
+        <button class="rp rpy" onclick="sr('vdr','sabia',this)">Ya lo sabía</button>
+      </div>
+      <textarea class="rta" placeholder="Años en el trabajo, estabilidad laboral..." oninput="N.vdn=this.value"></textarea>
+    </div>
+    <div id="vdn" class="hidden ib">
+      <div class="il">Pregunta de impacto — di esto</div>
+      <div class="is">"¿Ha pensado qué pasaría con su familia si algo le ocurriera hoy? ¿Cuánto tiempo podrían mantenerse con los ahorros que tienen?"</div>
+      <div class="inn">🎯 No responda — deje que el cliente calcule. Ese número es lo que necesita de cobertura.</div>
+      <div class="irl">¿Cómo reaccionó?</div>
+      <div class="rps">
+        <button class="rp rpn" onclick="sr('vdr','preocupado',this)">Se preocupó</button>
+        <button class="rp rpy" onclick="sr('vdr','indif',this)">No le preocupa</button>
+      </div>
+      <textarea class="rta" placeholder="¿Cuánto necesitaría? ¿Tiene dependientes?" oninput="N.vdn=this.value"></textarea>
+    </div>
+  </div>
+  <div class="qc">
+    <div class="qbd qg">Afecta elegibilidad y tarifas</div>
+    <div class="qt">¿Ha tenido problemas de salud importantes? (diabetes, corazón, cáncer...)</div>
+    <div class="pills">
+      <button class="pill" onclick="pk('salud_h','si',this,'n',1)">Sí</button>
+      <button class="pill" onclick="pk('salud_h','no',this,'y',0)">No</button>
+    </div>
+  </div>
+
+  <!-- RETIRO -->
+  <div class="sch"><div class="sci">🏖️</div><div><div class="sct">Retiro y Ahorros</div></div></div>
+  <div class="qc">
+    <div class="qt">¿Tiene cuenta de retiro activa? (401k, IRA, pensión)</div>
+    <div class="pills">
+      <button class="pill" onclick="pk('retiro','si',this,'y',0);sh('rts');hd('rtn');hd('rto')">Sí</button>
+      <button class="pill" onclick="pk('retiro','no',this,'n',3);sh('rtn');hd('rts');hd('rto')">No</button>
+      <button class="pill" onclick="pk('retiro','otro',this,'m',1);sh('rto');hd('rts');hd('rtn')">Fuera de EEUU</button>
+    </div>
+    <div id="rts" class="hidden ib">
+      <div class="il">Pregunta de impacto — di esto</div>
+      <div class="is">"¿Sabe a qué tasa está creciendo? En el 2008 y 2020 mucha gente vio su 401k bajar 30–40%. ¿Sabe si ese dinero tiene riesgo de pérdida?"</div>
+      <div class="inn">🎯 El que perdió en crisis está listo para una anualidad indexada sin riesgo.</div>
+      <div class="irl">¿Cómo reaccionó?</div>
+      <div class="rps">
+        <button class="rp rpn" onclick="sr('rtr','perdio',this)">Sí perdió en crisis</button>
+        <button class="rp rpy" onclick="sr('rtr','ok',this)">Tiene buen control</button>
+      </div>
+      <textarea class="rta" placeholder="¿Cuánto tiene? ¿En qué opciones?" oninput="N.rtn=this.value"></textarea>
+    </div>
+    <div id="rtn" class="hidden ib">
+      <div class="il">Pregunta de impacto — di esto</div>
+      <div class="is">"¿Tuvo alguna vez un 401k en un trabajo anterior que quedó abandonado? Ese dinero podría estar en riesgo. ¿Cómo está pensando financiar su retiro?"</div>
+      <div class="inn">🎯 Muchos tienen 401k olvidados. Abre la conversación del IUL como vehículo de retiro.</div>
+      <div class="irl">¿Cómo reaccionó?</div>
+      <div class="rps">
+        <button class="rp rpn" onclick="sr('rtr','olvidado',this)">Puede tener uno olvidado</button>
+        <button class="rp rpn" onclick="sr('rtr','no_pensado',this)">No ha pensado en retiro</button>
+      </div>
+      <textarea class="rta" placeholder="¿Trabajos anteriores? ¿Tiene plan?" oninput="N.rtn=this.value"></textarea>
+    </div>
+    <div id="rto" class="hidden ib">
+      <div class="il">Pregunta de impacto — di esto</div>
+      <div class="is">"¿Sabe si esa pensión le paga en dólares? ¿Ha calculado si es suficiente para vivir aquí en EEUU?"</div>
+      <div class="inn">🎯 Abre la brecha entre lo que tienen y lo que necesitan en EEUU.</div>
+      <div class="irl">¿Cómo reaccionó?</div>
+      <div class="rps">
+        <button class="rp rpn" onclick="sr('rtr','no_calc',this)">No lo había calculado</button>
+        <button class="rp rpy" onclick="sr('rtr','plan',this)">Tiene plan claro</button>
+      </div>
+      <textarea class="rta" placeholder="¿Tipo de pensión? ¿De qué país?" oninput="N.rtn=this.value"></textarea>
+    </div>
+  </div>
+  <div class="qc">
+    <div class="qt">¿Tiene ahorros líquidos disponibles?</div>
+    <div class="pills">
+      <button class="pill" onclick="pk('ahorros','poco',this,'n',2);sh('ahp');hd('ahm');hd('aha')">Menos de $5k</button>
+      <button class="pill" onclick="pk('ahorros','medio',this,'m',1);sh('ahm');hd('ahp');hd('aha')">$5k – $50k</button>
+      <button class="pill" onclick="pk('ahorros','alto',this,'y',0);sh('aha');hd('ahp');hd('ahm')">Más de $50k</button>
+    </div>
+    <div id="ahp" class="hidden ib">
+      <div class="il">Pregunta de impacto — di esto</div>
+      <div class="is">"Si mañana tiene una emergencia de $3,000, ¿cómo la resolvería? ¿Conoce las cuentas que no cobran cuotas de manejo y pagan 4–5% de interés?"</div>
+      <div class="inn">🎯 Cuenta APY sin costos — perfecta como fondo de emergencia.</div>
+      <div class="irl">¿Cómo reaccionó?</div>
+      <div class="rps">
+        <button class="rp rpn" onclick="sr('ahr','tarjeta',this)">Con tarjeta</button>
+        <button class="rp rpn" onclick="sr('ahr','no_sabe',this)">No sabe cómo</button>
+      </div>
+      <textarea class="rta" placeholder="¿Banco actual? ¿Deudas de tarjeta?" oninput="N.ahn=this.value"></textarea>
+    </div>
+    <div id="ahm" class="hidden ib">
+      <div class="il">Pregunta de impacto — di esto</div>
+      <div class="is">"¿Ese dinero está en cuenta que produce interés o sin rendimiento? Hay cuentas que pagan 4–5% APY sin riesgo y sin cobros de manejo."</div>
+      <div class="inn">🎯 Si está en cuenta corriente → cuenta APY es ganancia inmediata.</div>
+      <div class="irl">¿Cómo reaccionó?</div>
+      <div class="rps">
+        <button class="rp rpn" onclick="sr('ahr','sin_int',this)">Sin interés</button>
+        <button class="rp rpy" onclick="sr('ahr','gana',this)">Ya gana interés</button>
+      </div>
+      <textarea class="rta" placeholder="¿En qué banco? ¿Sabe el APY?" oninput="N.ahn=this.value"></textarea>
+    </div>
+    <div id="aha" class="hidden ib">
+      <div class="il">Pregunta de impacto — di esto</div>
+      <div class="is">"¿Ese dinero está trabajando para usted o solo guardado? Con $50k+ hay estrategias para crecer libre de impuestos y proteger a su familia, sin arriesgar el principal."</div>
+      <div class="inn">🎯 IUL o anualidad. Tiene el dinero, solo necesita ver el mejor vehículo.</div>
+      <div class="irl">¿Cómo reaccionó?</div>
+      <div class="rps">
+        <button class="rp rpn" onclick="sr('ahr','crecer',this)">Quiere que crezca más</button>
+        <button class="rp rpy" onclick="sr('ahr','inv',this)">Ya está invertido</button>
+      </div>
+      <textarea class="rta" placeholder="¿Dónde? ¿Tasa actual?" oninput="N.ahn=this.value"></textarea>
+    </div>
+  </div>
+  <div class="qc">
+    <div class="qbd qg">Crea consciencia del tiempo restante</div>
+    <div class="qt">¿A qué edad quisiera retirarse?</div>
+    <div class="pills">
+      <button class="pill" onclick="pk('edad_ret','pronto',this,'y',2);sh('edp');hd('edl')">Menos de 10 años</button>
+      <button class="pill" onclick="pk('edad_ret','medio',this,'m',1);hd('edp');hd('edl')">10 – 20 años</button>
+      <button class="pill" onclick="pk('edad_ret','lejos',this,'n',0);sh('edl');hd('edp')">Más de 20 años</button>
+    </div>
+    <div id="edp" class="hidden ib">
+      <div class="il">Pregunta de impacto — di esto</div>
+      <div class="is">"Con menos de 10 años, el tiempo es su mayor recurso ahora. ¿Tiene calculado cuánto necesita acumulado para retirarse cómodamente?"</div>
+      <div class="inn">🎯 Urgencia real. Anualidad o IUL con aporte alto necesita arrancar ya.</div>
+      <div class="irl">¿Cómo reaccionó?</div>
+      <div class="rps">
+        <button class="rp rpn" onclick="sr('edr','no_calc',this)">No lo ha calculado</button>
+        <button class="rp rpy" onclick="sr('edr','numero',this)">Tiene número en mente</button>
+      </div>
+      <textarea class="rta" placeholder="¿A qué edad? ¿Número de meta?" oninput="N.edn=this.value"></textarea>
+    </div>
+    <div id="edl" class="hidden ib">
+      <div class="il">Pregunta de impacto — di esto</div>
+      <div class="is">"Cuando uno ve personas mayores trabajando en el Walmart, uno piensa — ¿por qué siguen a esa edad? A veces les gusta, pero muchas veces es porque no les queda de otra. ¿Quiere tener la opción de elegir?"</div>
+      <div class="inn">🎯 Esta imagen crea motivación emocional. El IUL a largo plazo es para construir esa opción.</div>
+      <div class="irl">¿Cómo reaccionó?</div>
+      <div class="rps">
+        <button class="rp rpn" onclick="sr('edr','motivo',this)">Le motivó mucho</button>
+        <button class="rp rpy" onclick="sr('edr','indif',this)">Relativamente indiferente</button>
+      </div>
+      <textarea class="rta" placeholder="Reacción, frases que dijo..." oninput="N.edn=this.value"></textarea>
+    </div>
+  </div>
+
+  <!-- PATRIMONIO -->
+  <div class="sch"><div class="sci">📜</div><div><div class="sct">Patrimonio y Herencia</div></div></div>
+  <div class="qc">
+    <div class="qbd qr">Sin Trust = riesgo de Probate</div>
+    <div class="qt">¿Tiene testamento (Will) o Living Trust?</div>
+    <div class="pills">
+      <button class="pill" onclick="pk('trust','ambos',this,'y',0);hd('trn');hd('tru')">Sí, ambos</button>
+      <button class="pill" onclick="pk('trust','uno',this,'m',1);sh('tru');hd('trn')">Solo uno</button>
+      <button class="pill" onclick="pk('trust','no',this,'n',3);sh('trn');hd('tru')">No tiene ninguno</button>
+    </div>
+    <div id="trn" class="hidden ib">
+      <div class="il">Pregunta de impacto — di esto</div>
+      <div class="is">"¿Sabe qué es el Probate? Es el juicio de sucesión cuando alguien fallece sin Living Trust. Un juez decide quién recibe sus bienes — su casa, sus cuentas bancarias, todo. Ese proceso puede durar entre 6 meses y 2 años, y durante ese tiempo su familia no puede tocar nada. Y si tiene hijos menores, ese mismo juez decide quién los cuida — no usted, no su pareja — el estado."</div>
+      <div class="inn">🎯 El golpe más fuerte es la parte de los hijos. Esa imagen hace que el cliente sienta la urgencia en segundos. Si tiene hijos → pausa después de decirlo. Ese silencio es oro.</div>
+      <div class="irl">¿Cómo reaccionó?</div>
+      <div class="rps">
+        <button class="rp rpn" onclick="sr('trr','no_sabia',this)">No lo sabía</button>
+        <button class="rp rpy" onclick="sr('trr','sabia',this)">Ya lo sabía</button>
+        <button class="rp rpn" onclick="sr('trr','preocupado',this)">Se preocupó</button>
+      </div>
+      <textarea class="rta" placeholder="¿Tiene casa? ¿Hijos? ¿Cuentas de banco?" oninput="N.trn=this.value"></textarea>
+    </div>
+    <div id="tru" class="hidden ib">
+      <div class="il">Pregunta de impacto — di esto</div>
+      <div class="is">"En EEUU un testamento solo no evita el Probate. Necesita los dos para que su familia reciba los bienes directamente, sin corte."</div>
+      <div class="inn">🎯 Muchos tienen uno pero no el otro. La brecha es fácil de cerrar.</div>
+      <div class="irl">¿Cómo reaccionó?</div>
+      <div class="rps">
+        <button class="rp rpn" onclick="sr('trr','no_diff',this)">No sabía la diferencia</button>
+        <button class="rp rpy" onclick="sr('trr','ok',this)">Ya lo sabe</button>
+      </div>
+      <textarea class="rta" placeholder="¿Cuál tiene? ¿Con qué abogado?" oninput="N.trn=this.value"></textarea>
+    </div>
+  </div>
+  <div class="qc">
+    <div class="qt">¿Sabe qué pasaría con sus bienes si algo le ocurriera hoy?</div>
+    <div class="pills">
+      <button class="pill" onclick="pk('herencia','si',this,'y',0);hd('hern')">Sí, está planificado</button>
+      <button class="pill" onclick="pk('herencia','no',this,'n',2);sh('hern')">No lo he pensado</button>
+    </div>
+    <div id="hern" class="hidden ib">
+      <div class="il">Pregunta de impacto — di esto</div>
+      <div class="is">"¿Sabe que si no tiene nada en papel, el estado decide cómo se distribuyen sus bienes? No su familia, no usted — el estado."</div>
+      <div class="inn">🎯 No necesita más argumento. Esta frase sola genera acción.</div>
+      <div class="irl">¿Cómo reaccionó?</div>
+      <div class="rps">
+        <button class="rp rpn" onclick="sr('herr','sorpresa',this)">Le sorprendió</button>
+        <button class="rp rpy" onclick="sr('herr','sabia',this)">Ya lo sabía</button>
+      </div>
+      <textarea class="rta" placeholder="¿Qué bienes tiene? ¿A quién quiere dejarlos?" oninput="N.hern=this.value"></textarea>
+    </div>
+  </div>
+
+  <!-- META FINAL — SELECCIÓN MÚLTIPLE -->
+  <div class="sch"><div class="sci">🎯</div><div><div class="sct">Pregunta Clave Final</div><div class="scd">Puede elegir más de una</div></div></div>
+  <div class="qc">
+    <div class="qt" style="font-size:1.05em;font-weight:600;color:var(--cm)">¿Cuál es su mayor meta financiera en los próximos 5 años?</div>
+    <div class="ms-note">Puede seleccionar todas las que apliquen</div>
+    <div class="pills" style="flex-direction:column;align-items:stretch;gap:6px">
+      <button class="pill ms" style="text-align:left;border-radius:9px;padding:10px 14px" onclick="togM('retiro',this)">🏖️ Jubilarme con ingresos garantizados</button>
+      <button class="pill ms" style="text-align:left;border-radius:9px;padding:10px 14px" onclick="togM('herencia',this)">👨‍👩‍👧 Dejar herencia a mis hijos</button>
+      <button class="pill ms" style="text-align:left;border-radius:9px;padding:10px 14px" onclick="togM('proteger',this)">🛡️ Proteger a mi familia si me pasa algo</button>
+      <button class="pill ms" style="text-align:left;border-radius:9px;padding:10px 14px" onclick="togM('capital',this)">📈 Acumular capital libre de impuestos</button>
+      <button class="pill ms" style="text-align:left;border-radius:9px;padding:10px 14px" onclick="togM('deudas',this)">💳 Salir de deudas y estabilizarme</button>
+      <button class="pill ms" style="text-align:left;border-radius:9px;padding:10px 14px" onclick="togM('educacion',this)">🎓 Pagar la educación de mis hijos</button>
+    </div>
+  </div>
+
+  <!-- CIERRE #FF5050 -->
+  <div class="cbox">
+    <div class="clbl">✅ Cierre — di esto al terminar las preguntas</div>
+    <div class="ctit">Cómo usar esta info en la reunión</div>
+    <div class="csay">"<span id="cnom">{{Nombre}}</span>, con lo que me contaste ya tengo muy claro qué tiene sentido para ti. En la reunión te voy a mostrar las alternativas específicas para <span id='cfoco'>tu situación</span>."</div>
+    <div class="cbr">
+      <div class="cb2"><span class="cc">Si hipoteca →</span><span class="ca">"Te voy a mostrar cómo proteger esa casa para que tu familia nunca la pierda."</span></div>
+      <div class="cb2"><span class="cc">Si hijos →</span><span class="ca">"Te voy a mostrar cómo garantizar que tus hijos tengan fondo universitario y protección."</span></div>
+      <div class="cb2"><span class="cc">Si sin retiro →</span><span class="ca">"Te voy a mostrar cómo construir retiro, ahorro y protección en un solo instrumento."</span></div>
+      <div class="cb2"><span class="cc">Si cuentas bloqueadas →</span><span class="ca">"Te voy a mostrar cómo designar beneficiarios para que tu pareja acceda de inmediato."</span></div>
+    </div>
+    <div style="margin-top:9px;font-size:.8em;color:#ff9090;padding:7px 10px;border-radius:6px;background:rgba(255,80,80,.08);border:1px solid rgba(255,80,80,.25)">
+      Cierra con: <em>"¿Te queda bien una reunión de 30 minutos esta semana, el [día] a las [hora]?"</em>
+    </div>
+  </div>
+
+  <div class="ctab"><button class="bgo" onclick="goR()">Ver Recomendaciones →</button></div>
+</div>
+</div>
+
+<!-- S3 RESULTADOS -->
+<div id="s3" class="scr">
+<div style="max-width:800px;margin:0 auto">
+  <div class="rh"><h2 class="rt">Plan para <span id="rname">el cliente</span></h2><p class="rsb" id="rdate"></p></div>
+  <div class="scb">
+    <div class="srg" id="sring"><div class="sn2" id="sn2">—</div><div class="sl2">Score</div></div>
+    <div class="sinf"><div class="sti2" id="sti2">—</div><div class="sde" id="sde"></div><div class="sbw"><div class="sbf" id="sbf" style="width:0%"></div></div></div>
+  </div>
+  <div class="rdm">
+    <div class="rds rd1"><div class="rdn">①</div><div class="rdl">Proteger</div><div class="rdd">Vida, salud, hipoteca</div></div>
+    <div class="rds rd2"><div class="rdn">②</div><div class="rdl">Construir</div><div class="rdd">IUL, anualidad, retiro</div></div>
+    <div class="rds rd3"><div class="rdn">③</div><div class="rdl">Patrimonio</div><div class="rdd">Trust, impuestos, herencia</div></div>
+  </div>
+  <div class="prb" id="pribox"></div>
+  <div class="ntb" id="ntb"><div class="ntt">Notas de la conversación</div><div id="nrows"></div></div>
+  <div class="pgd" id="pgd"></div>
+  <div id="asksec"></div>
+  <div class="acts">
+    <button class="ba bag" onclick="window.print()">📄 Guardar PDF</button>
+    <button class="ba bat" onclick="copyN()">📋 Copiar Notas</button>
+    <button class="ba bas" onclick="rst()">↩ Nuevo cliente</button>
+  </div>
+  <div id="cok">✅ Notas copiadas</div>
+</div>
+</div>
+
+<script>
+let A={},N={},R={},cName='',score=0,fsz=16,gmOpen=false,metaSet=new Set();
+function setT(t){
+  document.body.classList.toggle('light',t==='light');
+  document.getElementById('bd').classList.toggle('act',t==='dark');
+  document.getElementById('bl').classList.toggle('act',t==='light');
+}
+function chF(d){
+  fsz=Math.min(20,Math.max(13,fsz+d));
+  document.body.style.setProperty('--fs',fsz+'px');
+  document.getElementById('fv').textContent=fsz;
+}
+function tog(hdr){
+  const bd=hdr.nextElementSibling;
+  const ar=hdr.querySelector('.sarr');
+  bd.classList.toggle('col');
+  ar.style.transform=bd.classList.contains('col')?'rotate(180deg)':'rotate(0)';
+}
+function togGM(){
+  gmOpen=!gmOpen;
+  document.getElementById('gmb').classList.toggle('open',gmOpen);
+  document.getElementById('gmhint').textContent=gmOpen?'Cerrar ▲':'Toca para ver →';
+}
+function pk(k,v,btn,t,pts){
+  if(A[k]!==undefined) score-=(A[k+'_p']||0);
+  A[k]=v; A[k+'_p']=pts||0; score+=(pts||0);
+  btn.closest('.pills').querySelectorAll('.pill:not(.ms)').forEach(p=>p.classList.remove('py','pn','pm'));
+  btn.classList.add(t==='y'?'py':t==='n'?'pn':'pm');
+  if(k==='socios') setST(v==='conyuge'?'c':'t');
+  updC(); upP();
+}
+function togM(val,btn){
+  if(metaSet.has(val)){metaSet.delete(val);btn.classList.remove('sel');}
+  else{metaSet.add(val);btn.classList.add('sel');}
+  A.meta=[...metaSet]; upP();
+}
+function updC(){
+  const nom=cName.split(' ')[0]||'{{Nombre}}';
+  const cn=document.getElementById('cnom'); if(cn) cn.textContent=nom;
+  const focos=[];
+  if(A.hipoteca==='si') focos.push('tu hipoteca');
+  if(A.hijos==='si') focos.push('la educación y protección de tus hijos');
+  if(A.casado&&A.casado!=='no') focos.push('la protección de tus cuentas');
+  if(A.retiro==='no') focos.push('tu plan de retiro');
+  if(A.trust==='no') focos.push('tu herencia');
+  if(A.vida==='no'||A.vida==='employer') focos.push('tu seguro de vida');
+  const cf=document.getElementById('cfoco'); if(cf) cf.textContent=focos.length?focos.join(', '):'tu situación específica';
+}
+function sr(k,v,btn){
+  R[k]=v;
+  btn.closest('.rps').querySelectorAll('.rp').forEach(p=>p.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+function sh(id){const e=document.getElementById(id);if(e)e.classList.remove('hidden')}
+function hd(id){const e=document.getElementById(id);if(e)e.classList.add('hidden')}
+function setST(t){
+  const el=document.getElementById('scst'); if(!el) return;
+  el.textContent=t==='c'
+    ?'"Si algo le pasara a su cónyuge, ¿tienen claro qué pasaría con su parte del negocio? ¿Hay un plan de continuidad?"'
+    :'"Si algo le pasara a su socio mañana, ¿tiene acuerdo formal de qué pasa con su parte? ¿Sabe que la viuda o herederos se convierten automáticamente en sus nuevos socios?"';
+}
+function upP(){
+  const KS=['hijos','casado','dep','casa','hipoteca','deudas','salud','vida','salud_h','retiro','ahorros','edad_ret','negocio','trust','herencia'];
+  const d=KS.filter(k=>A[k]!==undefined).length+(metaSet.size>0?1:0);
+  document.getElementById('pgf').style.width=Math.round(d/(KS.length+1)*100)+'%';
+  document.getElementById('pgn').textContent=d+' / '+(KS.length+1);
+}
+function ini(){
+  cName=document.getElementById('cn').value.trim()||'el cliente';
+  const cb=document.getElementById('cb'); cb.textContent='👤 '+cName; cb.style.display='block';
+  const sc=document.getElementById('scn'); if(sc) sc.textContent=cName.split(' ')[0];
+  score=0; A={}; N={}; R={}; metaSet=new Set(); goS('s1');
+}
+function goQ(){
+  goS('s2'); gmOpen=false;
+  document.getElementById('gmb').classList.remove('open');
+  document.getElementById('gmhint').textContent='Toca para ver →';
+  const sy=document.getElementById('gmsy');
+  if(sy) sy.textContent='"'+cName.split(' ')[0]+', antes de hablar de cualquier producto, me gustaría hacerte unas preguntas rápidas."';
+}
+function goS(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo(0,0);
+}
+function rst(){
+  A={}; N={}; R={}; cName=''; score=0; metaSet=new Set();
+  document.getElementById('cn').value='';
+  document.getElementById('cb').style.display='none';
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('py','pn','pm','sel'));
+  document.querySelectorAll('.rp').forEach(p=>p.classList.remove('sel'));
+  document.querySelectorAll('.qi,.rta').forEach(i=>i.value='');
+  ['hx','hi','di','cas-i','hpi','sld','sln','vds','vde','vdn','rts','rtn','rto','ahp','ahm','aha','edp','edl','bneg','sci2','scx','trn','tru','hern','imp-si','imp-bas','imp-no'].forEach(id=>hd(id));
+  upP(); goS('s0');
+}
+function siI(s){
+  if(s>=15)return{l:'Urgencia Alta',d:'Múltiples áreas sin cobertura.',c:'srd',col:'#e74c3c',p:Math.min(100,s*3)};
+  if(s>=8)return{l:'Oportunidad Media-Alta',d:'Hay brechas importantes.',c:'sa',col:'#c9a84c',p:Math.min(100,s*4.5)};
+  return{l:'Perfil Organizado',d:'Situación estable. Optimización y crecimiento.',c:'sg',col:'#27ae71',p:Math.min(100,s*7)};
+}
+function goR(){
+  const recs=[];
+  const fam=A.hijos==='si'||A.casado==='si'||A.dep==='si';
+  const metas=[...metaSet];
+  if(A.salud==='no') recs.push({p:1,i:'💊',n:'Seguro de Salud',s:'United Health · ProtectGuard',w:'Sin cobertura médica. Prioridad máxima.',h:'"Sin seguro, una emergencia puede destruir todo."',q:['¿Va regularmente al médico?','¿Cuánto paga en visitas al año?']});
+  else if(A.salud==='employer') recs.push({p:2,i:'➕',n:'Complementario / Incapacidad',s:'Cubre lo que el trabajo no cubre',w:'No cubre incapacidad ni enfermedades críticas.',h:'"Si no puede trabajar 6 meses, ¿quién paga?"',q:['¿Cuál es su deducible anual?','¿Cuál es su máximo de bolsillo?']});
+  if(A.vida==='no') recs.push({p:fam||A.hipoteca==='si'?1:2,i:'🛡️',n:'Seguro de Vida',s:A.ahorros==='alto'?'IUL — ahorra + protege':'Término / IUL básico',w:'Sin seguro.'+(fam?' Familia dependiente.':A.hipoteca==='si'?' Hipoteca sin respaldo.':''),h:A.hijos==='si'?'"¿Quién cuida económicamente a sus hijos?"':'"El mejor momento para protegerse es ahora."',q:['¿Cuánto necesitaría su familia para 5 años?','¿Protección o también ahorro?']});
+  else if(A.vida==='employer') recs.push({p:2,i:'🛡️',n:'Seguro de Vida Propio',s:'El del trabajo se pierde con el empleo',w:'Si cambia o pierde el empleo, desaparece.',h:'"Si mañana lo despiden, ¿qué pasa con ese seguro?"',q:['¿Cuánta cobertura da el trabajo?']});
+  if(A.hipoteca==='si') recs.push({p:1,i:'🏠',n:'Protección Hipotecaria',s:'Seguro vinculado a la hipoteca',w:'Su familia podría perder la casa.',h:'"Trabajó años para esa casa. Un seguro la protege."',q:['¿Cuánto debe?','¿Cuántos años le quedan?']});
+  if(A.hijos==='si') recs.push({p:2,i:'🎓',n:'Fondo Educativo / Póliza Educativa',s:'Ahorro universitario libre de impuestos',w:'Un año de universidad puede costar $25k–$80k. Sin plan es deuda segura.',h:'"Con una póliza educativa, puede garantizarle la universidad sin préstamos."',q:['¿Cuántos años tienen sus hijos?','¿Cuánto puede ahorrar mensualmente para esto?']});
+  if(A.casado&&A.casado!=='no') recs.push({p:2,i:'🏦',n:'Beneficiarios POD / Cuentas',s:'Acceso inmediato para su pareja',w:'Sin beneficiarios POD, las cuentas individuales quedan bloqueadas hasta que un juez autorice.',h:'"Si algo le pasa hoy, ¿su pareja puede acceder a su dinero mañana?"',q:['¿Tiene beneficiarios asignados en sus cuentas?','¿Tiene cuentas solo a su nombre?']});
+  if(A.retiro==='no'&&A.ahorros!=='alto') recs.push({p:2,i:'💰',n:'IUL + Plan de Retiro',s:'Protege · Ahorra · Crece libre de impuestos',w:'Sin retiro ni ahorros. El IUL construye las 3 cosas.',h:'"Con $200/mes puede tener retiro, ahorro y seguro juntos."',q:['¿Cuánto puede ahorrar al mes?','¿A qué edad quiere retirarse?']});
+  else if(A.ahorros==='alto'||A.retiro==='si') recs.push({p:3,i:'📈',n:'Anualidad / Optimización Retiro',s:'Ingreso garantizado de por vida',w:'Tiene ahorros. ¿Están creciendo o solo guardados?',h:'"¿Sabe cuánto le rinde su 401k? Comparémoslo."',q:['¿Cuánto tiene?','¿Perdió en alguna crisis?']});
+  if(A.ahorros==='poco') recs.push({p:3,i:'🏦',n:'Cuenta Ahorro APY',s:'Sin comisiones · 4–5% · Sin riesgo',w:'Necesita fondo de emergencia antes de invertir.',h:'"Hay cuentas que pagan 4-5% sin cobros de manejo."',q:['¿En qué banco tiene su dinero?']});
+  if(A.trust==='no') recs.push({p:A.hijos==='si'||A.hipoteca==='si'?1:3,i:'📜',n:'Living Trust + Testamento',s:'Evita Probate · Protege la herencia',w:'Sin Trust, Probate: juicio de 6–18 meses.',h:'"Sin Living Trust, el tribunal decide quién hereda."',q:['¿A quién quiere dejar su casa?']});
+  if(A.negocio==='si'&&(A.impuestos==='no'||A.impuestos==='poco')) recs.push({p:1,i:'📉',n:'Reducción de Impuestos',s:'SEP IRA · 401k empresarial · Deducciones',w:'Paga impuestos en exceso sin estrategias legales.',h:'"¿Cuánto pagó en impuestos? Hay formas de reducir eso."',q:['¿Tiene S-Corp o LLC?']});
+  if(A.socios&&A.socios!=='no') recs.push({p:1,i:'🤝',n:'Buy-Sell Agreement',s:A.socios==='conyuge'?'Plan continuidad conyugal':'Protección entre socios',w:A.socios==='conyuge'?'Si algo le pasa a uno, el negocio necesita plan.':'Sin acuerdo, los herederos son nuevos socios.',h:A.socios==='conyuge'?'"¿Tienen claro qué pasa si algo le pasa a uno?"':'"¿Quiere la viuda de su socio como nueva socia?"',q:['¿Cuánto vale el negocio?']});
+  if(A.binacional==='si') recs.push({p:1,i:'🌎',n:'Protección Binacional',s:'Estate Tax $60k · Trust USA',w:'Extranjeros tienen exención de solo $60k.',h:'"Si fallece, el IRS cobra hasta 40% de su LLC."',q:['¿Su LLC está a nombre personal?']});
+  const MM={retiro:{p:1,i:'🏖️',n:'Anualidad Indexada',s:'Meta: jubilación',w:'Su meta es jubilarse con ingresos seguros.',h:'"Una anualidad garantiza un cheque mensual de por vida."',q:['¿A qué edad?','¿Cuánto quiere recibir al mes?']},herencia:{p:1,i:'👨‍👩‍👧',n:'IUL + Living Trust',s:'Meta: herencia',w:'Su meta es dejar patrimonio sin probate.',h:'"Con IUL + Trust, su familia recibe en 30 días."',q:['¿A quién quiere dejar sus bienes?']},proteger:{p:1,i:'🛡️',n:'Seguro de Vida / Término',s:'Meta: protección',w:'Su meta es proteger a su familia.',h:'"Si algo le pasara, ¿su familia mantiene el mismo estilo de vida?"',q:['¿Cuánto necesitaría su familia?']},capital:{p:1,i:'📈',n:'IUL — Capital Libre de Impuestos',s:'Meta: acumulación',w:'El IUL crece indexado al S&P sin riesgo.',h:'"¿Puede crecer con el mercado sin perder si baja?"',q:['¿Cuánto puede invertir al mes?']},deudas:{p:2,i:'💳',n:'Organización Financiera',s:'Meta: estabilización',w:'Primero organizar, luego construir.',h:'"Primero organizamos tu situación, luego construimos el plan."',q:['¿Cuánto paga en deudas al mes?']},educacion:{p:1,i:'🎓',n:'Póliza Educativa',s:'Meta: educación de los hijos',w:'Su meta es garantizar la universidad sin deuda.',h:'"Una póliza educativa crece libre de impuestos para la universidad de sus hijos."',q:['¿Edades de los hijos?','¿Cuánto puede ahorrar mensualmente?']}};
+  metas.forEach(m=>{if(MM[m]&&!recs.find(r=>r.n===MM[m].n))recs.push(MM[m]);});
+  recs.sort((a,b)=>a.p-b.p);
+  const top=recs.slice(0,8); window._recs=top;
+  const si=siI(score);
+  const ring=document.getElementById('sring'); ring.className='srg '+si.c;
+  document.getElementById('sn2').textContent=score;
+  document.getElementById('sti2').textContent=si.l;
+  document.getElementById('sde').textContent=si.d;
+  const bar=document.getElementById('sbf'); bar.style.background=si.col;
+  setTimeout(()=>bar.style.width=si.p+'%',80);
+  document.getElementById('rname').textContent=cName.split(' ')[0];
+  document.getElementById('rdate').textContent='Evaluación · '+new Date().toLocaleDateString('es-ES',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const t3=top.slice(0,3).map(r=>r.n).join(' · ');
+  document.getElementById('pribox').innerHTML='<div class="prl">Enfoque principal</div><div class="prbd"><strong>'+cName.split(' ')[0]+'</strong> necesita: <strong>'+t3+'</strong>.</div>';
+  const ne=[{q:'Hijos',a:A.hijos==='si'?(N.he||'Sí'):'No',n:N.hn,r:R.hr},{q:'Casado/Pareja',a:A.casado||'—',n:N.casn,r:R.casr},{q:'Hipoteca',a:A.hipoteca==='si'?'Sí':'No',n:N.hpn,r:R.hpr},{q:'Salud',a:A.salud||'—',n:N.sln,r:R.slr},{q:'Vida',a:A.vida||'—',n:N.vdn,r:R.vdr},{q:'Retiro',a:A.retiro||'—',n:N.rtn,r:R.rtr},{q:'Ahorros',a:A.ahorros||'—',n:N.ahn},{q:'Trust',a:A.trust||'—',n:N.trn,r:R.trr},{q:'Metas',a:metas.length?metas.join(', '):'—'}].filter(e=>(e.a&&e.a!=='—')||e.n||e.r);
+  const ntb=document.getElementById('ntb');
+  if(ne.some(e=>e.n||e.r)){ntb.style.display='block';document.getElementById('nrows').innerHTML=ne.filter(e=>e.n||e.r).map(e=>'<div class="nrw"><div class="nq">'+e.q+'</div><div><div class="na">'+e.a+'</div>'+(e.r?'<div class="nc">Reacción: '+e.r.replace(/_/g,' ')+'</div>':'')+(e.n?'<div class="nc">'+e.n+'</div>':'')+'</div></div>').join('');}else ntb.style.display='none';
+  const grid=document.getElementById('pgd'); grid.innerHTML='';
+  top.forEach((r,i)=>{const rc=i===0?'pkg':i<3?'pk2':'pk3';const cc=i===0?'p1':i<3?'p2':'';grid.innerHTML+='<div class="pc '+cc+'"><div class="prk '+rc+'">'+(i+1)+'</div><div class="pic">'+r.i+'</div><div class="pnm">'+r.n+'</div><div class="psu">'+r.s+'</div><div class="pwy">'+r.w+'</div><div class="phk">'+r.h+'</div></div>';});
+  const qs=[];top.slice(0,4).forEach(r=>r.q.forEach(q=>{if(!qs.includes(q))qs.push(q)}));
+  document.getElementById('asksec').innerHTML='<div class="akb"><div class="akt">Preguntas para la reunión de seguimiento</div><ul class="akl">'+qs.slice(0,10).map(q=>'<li>'+q+'</li>').join('')+'</ul></div>';
+  goS('s3');
+}
+function copyN(){
+  const si=siI(score);
+  const metas=[...metaSet];
+  let t='RESUMEN QOE — TRUEMATE FINANCIAL\nCliente: '+cName+'\nFecha: '+new Date().toLocaleDateString('es-ES')+'\nScore: '+score+' — '+si.l+'\nMetas: '+(metas.length?metas.join(', '):'—')+'\n\nNOTAS:\n';
+  [['Hijos',A.hijos==='si'?(N.he||'Sí'):'No',N.hn,R.hr],['Casado',A.casado,N.casn,R.casr],['Hipoteca',A.hipoteca==='si'?'Sí':'No',N.hpn,R.hpr],['Salud',A.salud,N.sln,R.slr],['Vida',A.vida,N.vdn,R.vdr],['Retiro',A.retiro,N.rtn,R.rtr],['Ahorros',A.ahorros,N.ahn],['Trust',A.trust,N.trn,R.trr]].forEach(function(x){var q=x[0],a=x[1],n=x[2],r=x[3];if(a||n||r){t+='• '+q+': '+(a||'—');if(r)t+=' | '+r.replace(/_/g,' ');if(n)t+='\n  → '+n;t+='\n';}});
+  t+='\nPRODUCTOS:\n';(window._recs||[]).forEach(function(r,i){t+=(i+1)+'. '+r.i+' '+r.n+' — '+r.h+'\n';});
+  try{navigator.clipboard.writeText(t).then(function(){var el=document.getElementById('cok');el.style.display='block';setTimeout(function(){el.style.display='none';},3000);});}catch(e){alert(t);}
+}
+</script>
+</body>
+</html>
